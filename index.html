@@ -185,7 +185,7 @@
     <p class="note">Your list and budget are saved only in this browser (local storage). Nothing is sent anywhere. “Reset to demo list” restores the demo example items below.</p>
   </div>
 
-  <p class="note">Xgo Market Day Planner v1.1 — demo only. Privacy: your list and budget are saved in this browser only (localStorage); nothing is sent anywhere, no account needed. Local demo data only, no live data, no real-time market information, and no purchase or booking is made here.</p>
+  <p class="note">Xgo Market Day Planner v1.2 — demo only. Privacy: your list and budget are saved in this browser only (localStorage); nothing is sent anywhere, no account needed. Local demo data only, no live data, no real-time market information, and no purchase or booking is made here.</p>
   <section class="card demo-log-card" aria-label="Demo log">
     <div class="demo-log-head"><h2>Demo log</h2><span class="demo-log-label">Demo log · simulated entries only</span><button id="clearLogBtn" type="button" class="secondary">Clear log</button></div>
     <p class="note">Simulated entries only — no live data, no real activity. Entries are generated on this device as you use the demo; nothing is sent anywhere.</p>
@@ -197,15 +197,17 @@
 <script>
 (function(){
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  /* Demo log: timestamped simulated entries only, capped at 30, Clear button. No live data. */
+  /* Demo log: timestamped simulated entries only, capped at 30, Clear button. No live data.
+     Perf (v1.2): one cached time formatter — no new Intl object per entry. */
   var LOG_CAP = 30;
+  var _logTimeFmt = null;
+  try { _logTimeFmt = new Intl.DateTimeFormat('en-AU', {hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit', timeZone:'Australia/Brisbane'}); } catch(e){ _logTimeFmt = null; }
   function logDemo(msg){
     var list = document.getElementById('demoLog'); if(!list) return;
     var empty = document.getElementById('demoLogEmpty');
     var li = document.createElement('li');
     var t = document.createElement('time');
-    try { t.textContent = new Date().toLocaleTimeString('en-AU', {hour12:false, timeZone:'Australia/Brisbane'}); }
-    catch(e){ t.textContent = new Date().toLocaleTimeString('en-AU', {hour12:false}); }
+    t.textContent = _logTimeFmt ? _logTimeFmt.format(new Date()) : new Date().toLocaleTimeString('en-AU', {hour12:false});
     var span = document.createElement('span'); span.textContent = msg;
     li.appendChild(t); li.appendChild(span); list.appendChild(li);
     while (list.children.length > LOG_CAP) { list.removeChild(list.firstChild); }
@@ -233,6 +235,18 @@
   ];
   var STORE_KEY='xgo-market-day-planner-v1';
   var state={budget:80,items:JSON.parse(JSON.stringify(DEMO_ITEMS)),filter:'all',selectedMarket:'eumundi'};
+  /* Perf (v1.2): shared day names + cached hot DOM nodes, looked up once instead of
+     on every render. */
+  var DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var _todayLine=document.getElementById('todayLine'), _marketCards=document.getElementById('marketCards');
+  var _itemMarket=document.getElementById('itemMarket'), _filtersWrap=document.getElementById('filters');
+  var _statBudget=document.getElementById('statBudget'), _statPlanned=document.getElementById('statPlanned');
+  var _statSpent=document.getElementById('statSpent'), _statLeft=document.getElementById('statLeft');
+  var _statLeftPlanned=document.getElementById('statLeftPlanned'), _budgetMsg=document.getElementById('budgetMsg');
+  var _budgetBar=document.getElementById('budgetBar'), _progressText=document.getElementById('progressText');
+  var _budgetInput=document.getElementById('budgetInput'), _checklist=document.getElementById('checklist');
+  var _emptyMsg=document.getElementById('emptyMsg'), _formError=document.getElementById('formError');
+  var _marketSelectBuilt=false;
   function load(){
     try{
       var raw=localStorage.getItem(STORE_KEY); if(!raw) return;
@@ -253,9 +267,9 @@
   }
   function renderToday(date){
     var d=date||new Date();
-    var dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var dayNames=DAY_NAMES;
     var open=MARKETS.filter(function(m){return m.days.indexOf(d.getDay())!==-1;});
-    var line=document.getElementById('todayLine');
+    var line=_todayLine;
     if(open.length){
       line.innerHTML='Today is <b>'+dayNames[d.getDay()]+'</b>. Open today (demo): <b>'+open.map(function(m){return esc(m.name)+' ('+esc(m.hours)+')';}).join(', ')+'</b>.';
     }else{
@@ -270,7 +284,10 @@
     return open.map(function(m){return m.id;});
   }
   function renderMarkets(){
-    var wrap=document.getElementById('marketCards'); wrap.innerHTML='';
+    /* Perf (v1.2): cards built in a fragment and attached once; the market
+       <select> options never change, so they are built once, not on every render. */
+    var wrap=_marketCards; wrap.innerHTML='';
+    var frag=document.createDocumentFragment();
     MARKETS.forEach(function(m){
       var div=document.createElement('div'); div.className='market'+(state.selectedMarket===m.id?' selected':'');
       div.innerHTML='<h3></h3><p class="day"></p><p></p><p class="note">Demo only — no live opening information.</p>';
@@ -278,77 +295,94 @@
       div.querySelector('.day').textContent=m.dayText;
       div.querySelectorAll('p')[1].textContent=m.hours;
       var btn=document.createElement('button'); btn.type='button'; btn.innerHTML=state.selectedMarket===m.id?CHECK_SVG+' Planned market':'Plan this market';
-      btn.addEventListener('click',function(){state.selectedMarket=m.id; state.filter=m.id; logDemo('Planned market: '+m.name+' (simulated).'); renderAll();});
-      div.appendChild(btn); wrap.appendChild(div);
+      btn.addEventListener('click',function(){state.selectedMarket=m.id; state.filter=m.id; logDemo('Planned market: '+m.name+' (simulated).'); renderMarkets(); renderFilters(); renderList();});
+      div.appendChild(btn); frag.appendChild(div);
     });
-    var sel=document.getElementById('itemMarket');
-    sel.innerHTML=MARKETS.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>';}).join('');
-    sel.value=state.selectedMarket;
+    wrap.appendChild(frag);
+    if(!_marketSelectBuilt){
+      _itemMarket.innerHTML=MARKETS.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>';}).join('');
+      _marketSelectBuilt=true;
+    }
+    _itemMarket.value=state.selectedMarket;
   }
   function renderFilters(){
-    var wrap=document.getElementById('filters'); wrap.innerHTML='';
+    var wrap=_filtersWrap; wrap.innerHTML='';
+    var frag=document.createDocumentFragment();
     [{id:'all',label:'All markets'}].concat(MARKETS).forEach(function(f){
       var b=document.createElement('button'); b.type='button';
       b.className='secondary'+(state.filter===f.id?' active':'');
       b.textContent=f.label||f.name;
-      b.addEventListener('click',function(){state.filter=f.id; renderAll();});
-      wrap.appendChild(b);
+      b.addEventListener('click',function(){
+        state.filter=f.id;
+        /* Perf (v1.2): a filter change only affects the list — flip the active
+           class in place instead of rebuilding markets, budget and today. */
+        var btns=wrap.querySelectorAll('button');
+        for(var i=0;i<btns.length;i++){ btns[i].classList.toggle('active', btns[i]===b); }
+        renderList();
+      });
+      frag.appendChild(b);
     });
+    wrap.appendChild(frag);
   }
   function renderBudget(){
     var t=totals();
-    document.getElementById('statBudget').textContent=aud(state.budget);
-    document.getElementById('statPlanned').textContent=aud(t.planned);
-    document.getElementById('statSpent').textContent=aud(t.spent);
-    var leftEl=document.getElementById('statLeft'); leftEl.textContent=aud(t.left); leftEl.className=t.left<0?'over':'';
-    var leftP=document.getElementById('statLeftPlanned'); leftP.textContent=aud(t.leftPlanned); leftP.className=t.leftPlanned<0?'over':'';
-    var msg=document.getElementById('budgetMsg');
+    _statBudget.textContent=aud(state.budget);
+    _statPlanned.textContent=aud(t.planned);
+    _statSpent.textContent=aud(t.spent);
+    var leftEl=_statLeft; leftEl.textContent=aud(t.left); leftEl.className=t.left<0?'over':'';
+    var leftP=_statLeftPlanned; leftP.textContent=aud(t.leftPlanned); leftP.className=t.leftPlanned<0?'over':'';
+    var msg=_budgetMsg;
     if(t.spent>state.budget){ msg.innerHTML='<span class="warn">Over budget:</span> you have spent '+aud(t.spent-state.budget)+' more than your '+aud(state.budget)+' budget.'; }
     else if(t.planned>state.budget){ msg.textContent='Within budget so far ('+aud(t.spent)+' spent), but buying everything planned ('+aud(t.planned)+') would go '+aud(t.planned-state.budget)+' over budget.'; }
     else { msg.textContent='On track: planned '+aud(t.planned)+' of your '+aud(state.budget)+' budget, '+aud(t.leftPlanned)+' left if you buy everything planned.'; }
     var pct=state.budget>0?Math.min(100,Math.round(t.planned/state.budget*100)):0;
-    var bar=document.getElementById('budgetBar'); bar.style.width=pct+'%'; bar.className=t.planned>state.budget?'over':'';
+    var bar=_budgetBar; bar.style.width=pct+'%'; bar.className=t.planned>state.budget?'over':'';
     var bought=state.items.filter(function(i){return i.bought;}).length;
-    document.getElementById('progressText').textContent=bought+' of '+state.items.length+' items bought';
-    document.getElementById('budgetInput').value=state.budget;
+    _progressText.textContent=bought+' of '+state.items.length+' items bought';
+    /* Perf (v1.2): don't rewrite the budget field (and move the caret) when the
+       value is already right. */
+    if(_budgetInput.value!==String(state.budget)) _budgetInput.value=state.budget;
   }
   function renderList(){
-    var list=document.getElementById('checklist'); list.innerHTML='';
+    var list=_checklist; list.innerHTML='';
+    var frag=document.createDocumentFragment();
     var shown=state.items.filter(function(i){return state.filter==='all'||i.market===state.filter;});
-    document.getElementById('emptyMsg').style.display=shown.length?'none':'block';
+    _emptyMsg.style.display=shown.length?'none':'block';
     shown.forEach(function(item){
       var idx=state.items.indexOf(item);
       var li=document.createElement('li'); if(item.bought) li.className='bought';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!item.bought; cb.setAttribute('aria-label','Bought: '+item.name);
-      cb.addEventListener('change',function(){state.items[idx].bought=cb.checked; logDemo((cb.checked?'Ticked as bought: ':'Unticked: ')+item.name+' (simulated).'); save(); renderAll();});
+      cb.addEventListener('change',function(){state.items[idx].bought=cb.checked; logDemo((cb.checked?'Ticked as bought: ':'Unticked: ')+item.name+' (simulated).'); save(); renderBudget(); renderList();});
       var main=document.createElement('div'); main.className='item-main';
       var nm=document.createElement('div'); nm.className='item-name'; nm.textContent=item.name;
       var meta=document.createElement('div'); meta.className='item-meta'; meta.textContent=marketName(item.market)+' · '+item.category;
       main.appendChild(nm); main.appendChild(meta);
       var price=document.createElement('span'); price.className='item-price'; price.textContent=aud(item.price);
       var del=document.createElement('button'); del.type='button'; del.className='danger'; del.textContent='Remove';
-      del.addEventListener('click',function(){logDemo('Removed item: '+item.name+' (simulated).'); state.items.splice(idx,1); save(); renderAll();});
+      del.addEventListener('click',function(){logDemo('Removed item: '+item.name+' (simulated).'); state.items.splice(idx,1); save(); renderBudget(); renderList();});
       li.appendChild(cb); li.appendChild(main); li.appendChild(price); li.appendChild(del);
-      list.appendChild(li);
+      frag.appendChild(li);
     });
+    list.appendChild(frag);
   }
   function renderAll(){ renderToday(); renderMarkets(); renderFilters(); renderBudget(); renderList(); }
   function addItem(name,market,category,price){
-    var err=document.getElementById('formError'); err.textContent='';
+    var err=_formError; err.textContent='';
     if(!name||!String(name).trim()){ err.textContent='Please enter what to buy.'; return false; }
     if(!MARKETS.some(function(m){return m.id===market;})){ err.textContent='Please choose one of the four markets in this demo.'; return false; }
     var p=Number(price);
     if(isNaN(p)||p<0){ err.textContent='Please enter a price of A$0 or more.'; return false; }
     state.items.push({name:String(name).trim(),market:market,category:category||'Other',price:Math.round(p*100)/100,bought:false});
     logDemo('Added item: '+String(name).trim()+' (simulated).');
-    save(); renderAll(); return true;
+    save(); renderBudget(); renderList(); return true;
   }
   function csv(){
+    var t=totals();
     var rows=[['Item','Market','Category','Est. price (AUD)','Bought']];
     state.items.forEach(function(i){ rows.push([i.name,marketName(i.market),i.category,Number(i.price).toFixed(2),i.bought?'Yes':'No']); });
     rows.push(['','','Budget (AUD)',Number(state.budget).toFixed(2),'']);
-    rows.push(['','','Planned total (AUD)',totals().planned.toFixed(2),'']);
-    rows.push(['','','Spent (AUD)',totals().spent.toFixed(2),'']);
+    rows.push(['','','Planned total (AUD)',t.planned.toFixed(2),'']);
+    rows.push(['','','Spent (AUD)',t.spent.toFixed(2),'']);
     return rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
   }
   document.getElementById('addForm').addEventListener('submit',function(e){
@@ -358,13 +392,13 @@
     }
   });
   document.getElementById('setBudgetBtn').addEventListener('click',function(){
-    var v=Number(document.getElementById('budgetInput').value);
-    var err=document.getElementById('formError');
+    var v=Number(_budgetInput.value);
+    var err=_formError;
     if(isNaN(v)||v<0){ err.textContent='Please enter a budget of A$0 or more.'; return; }
-    err.textContent=''; state.budget=Math.round(v*100)/100; logDemo('Budget set to A$'+state.budget.toFixed(2)+' (simulated).'); save(); renderAll();
+    err.textContent=''; state.budget=Math.round(v*100)/100; logDemo('Budget set to A$'+state.budget.toFixed(2)+' (simulated).'); save(); renderBudget();
   });
   document.getElementById('clearBoughtBtn').addEventListener('click',function(){
-    logDemo('Cleared bought items (simulated).'); state.items=state.items.filter(function(i){return !i.bought;}); save(); renderAll();
+    logDemo('Cleared bought items (simulated).'); state.items=state.items.filter(function(i){return !i.bought;}); save(); renderBudget(); renderList();
   });
   document.getElementById('exportBtn').addEventListener('click',function(){ logDemo('Downloaded list as CSV (simulated).');
     var blob=new Blob([csv()],{type:'text/csv'}); var a=document.createElement('a');
