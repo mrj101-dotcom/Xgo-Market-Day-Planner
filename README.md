@@ -100,3 +100,10 @@ Demo only. Local demo data only, no live data, no real-time market information, 
 Suggested price if listed on Gumroad: US$19. Suggested GitHub repo (private, after approval): `Xgo-Market-Day-Planner`.
 
 Do not upload anything to GitHub or Gumroad until Joel says so.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
