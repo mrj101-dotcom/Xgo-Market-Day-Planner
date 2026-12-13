@@ -3,11 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Xgo Market Day Planner — Demo</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f6f0;color:#22301f}
   header{background:#1d4d2b;color:#fff;padding:22px 16px}
+
+  /* --- 2027-spec polish: glassy cards, soft shadows, dark/light, 44px targets --- */
+  :root{--accent:#1d4d2b;color-scheme:light dark}
+  body{font-variant-numeric:tabular-nums}
+  header{padding:16px 16px 14px}
+  header h1{font-size:24px;line-height:1.2;letter-spacing:-.01em}
+  .app-icon svg{width:28px;height:28px;vertical-align:-6px;margin-right:8px}
+  .card,.detail,.stat{border-radius:18px;box-shadow:0 8px 24px rgba(16,24,40,.07);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .top10-item,.recipe,.market,.compare-box{border-radius:14px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+  button{min-height:44px;border-radius:12px}
+  .chip{min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+  input,select,textarea{min-height:44px;border-radius:12px}
+  input[type=checkbox]{min-width:22px;min-height:22px}
+  .stat b,.item-price,td:first-child{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:3px solid #1d4d2b;outline-offset:2px}
+  .demo-log-card{background:rgba(255,255,255,.86)}
+  .demo-log-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .demo-log-head h2{margin:0}
+  .demo-log-label{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:4px 10px;opacity:.85}
+  .demo-log{list-style:none;margin:10px 0 0;padding:0;max-height:180px;overflow:auto;font-size:13px}
+  .demo-log li{display:flex;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(0,0,0,.08)}
+  .demo-log time{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+  .privacy-note{border-top:1px solid rgba(0,0,0,.08);padding-top:10px}
+  @media (max-width:640px){
+    header h1{font-size:22px} header p{font-size:15px}
+    main{padding:12px} .card{padding:14px}
+    .controls{flex-direction:column;align-items:stretch} .controls input,.controls select,.controls button{width:100%}
+  }
+  @media (prefers-color-scheme:dark){
+    body{background:#10181f;color:#e8eef2}
+    .card,.detail,.stat,.compare-box,.top10-item,.recipe,.market{background:#182430;border-color:#2b3d4d;color:#e8eef2;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+    .demo-log-card{background:rgba(24,36,48,.86)}
+    .note,.meta,.cat,.empty,.item-meta,footer,.stat span{color:#a9bac6}
+    input,select,textarea{background:#1e2e3d;color:#e8eef2;border-color:#33465a}
+    .chip,button.secondary{background:#1e2e3d;color:#e8eef2;border-color:#33465a}
+    th,td{border-bottom-color:#2b3d4d} tbody tr:hover td{background:#1e2e3d}
+    .demo-log li{border-bottom-color:rgba(255,255,255,.1)}
+    .privacy-note{border-top-color:rgba(255,255,255,.12)}
+  }
+  @media print{.demo-log-card{display:none !important}}
+
   header .wrap,main,footer{max-width:1080px;margin:0 auto}
   header h1{margin:0;font-size:29px}
   header p{margin:8px 0 0;opacity:.93;max-width:680px}
@@ -62,7 +104,7 @@
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Xgo Market Day Planner</h1>
+  <h1><span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-4.5A1 1 0 0 1 6.5 4h11a1 1 0 0 1 1 .5L20 9"/><path d="M4 9h16v2a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5 14v6M19 14v6M9.5 14v6M14.5 14v6"/></svg></span>Xgo Market Day Planner</h1>
   <p>Plan a Sunshine Coast market day, simply. Pick a market, make your shopping list, and keep your spending inside the budget you set — all in one clean view.</p>
   <span class="badge">DEMO ONLY — local demo data, no live data, no real market listings, nothing sent anywhere</span>
 </div></header>
@@ -143,11 +185,39 @@
     <p class="note">Your list and budget are saved only in this browser (local storage). Nothing is sent anywhere. “Reset to demo list” restores the demo example items below.</p>
   </div>
 
-  <p class="note">Xgo Market Day Planner v1.0 — demo only. Local demo data only, no live data, no real-time market information, and no purchase or booking is made here.</p>
+  <p class="note">Xgo Market Day Planner v1.1 — demo only. Privacy: your list and budget are saved in this browser only (localStorage); nothing is sent anywhere, no account needed. Local demo data only, no live data, no real-time market information, and no purchase or booking is made here.</p>
+  <section class="card demo-log-card" aria-label="Demo log">
+    <div class="demo-log-head"><h2>Demo log</h2><span class="demo-log-label">Demo log · simulated entries only</span><button id="clearLogBtn" type="button" class="secondary">Clear log</button></div>
+    <p class="note">Simulated entries only — no live data, no real activity. Entries are generated on this device as you use the demo; nothing is sent anywhere.</p>
+    <ul id="demoLog" class="demo-log"></ul>
+    <p class="empty" id="demoLogEmpty">No demo activity yet — try searching, opening an item, or adding something.</p>
+  </section>
 </main>
 <footer>Built as an original Xgo demo inspired by local shopping and fleet-planning tools. No copied branding, logos, text or assets. Only these four markets are included: Eumundi Markets (Wednesday &amp; Saturday), Noosa Farmers Market (Sundays), Kawana Farmers Market (Saturdays, 7am–12pm), Yandina Country Market (Saturdays, 6am–12pm). Demo example shopping items are invented examples, not real stall prices.</footer>
 <script>
 (function(){
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* Demo log: timestamped simulated entries only, capped at 30, Clear button. No live data. */
+  var LOG_CAP = 30;
+  function logDemo(msg){
+    var list = document.getElementById('demoLog'); if(!list) return;
+    var empty = document.getElementById('demoLogEmpty');
+    var li = document.createElement('li');
+    var t = document.createElement('time');
+    try { t.textContent = new Date().toLocaleTimeString('en-AU', {hour12:false, timeZone:'Australia/Brisbane'}); }
+    catch(e){ t.textContent = new Date().toLocaleTimeString('en-AU', {hour12:false}); }
+    var span = document.createElement('span'); span.textContent = msg;
+    li.appendChild(t); li.appendChild(span); list.appendChild(li);
+    while (list.children.length > LOG_CAP) { list.removeChild(list.firstChild); }
+    if (empty) empty.hidden = list.children.length > 0;
+  }
+  function clearDemoLog(){
+    var list = document.getElementById('demoLog'); if(list) list.innerHTML = '';
+    var empty = document.getElementById('demoLogEmpty'); if(empty) empty.hidden = false;
+  }
+  var _clearLogBtn = document.getElementById('clearLogBtn');
+  if (_clearLogBtn) _clearLogBtn.addEventListener('click', function(){ clearDemoLog(); logDemo('Demo log cleared (simulated entry).'); });
+
   var MARKETS=[
     {id:'eumundi',name:'Eumundi Markets',days:[3,6],dayText:'Wednesday & Saturday',hours:'Hours not listed in this demo'},
     {id:'noosa',name:'Noosa Farmers Market',days:[0],dayText:'Sundays',hours:'Hours not listed in this demo'},
@@ -207,8 +277,8 @@
       div.querySelector('h3').textContent=m.name;
       div.querySelector('.day').textContent=m.dayText;
       div.querySelectorAll('p')[1].textContent=m.hours;
-      var btn=document.createElement('button'); btn.type='button'; btn.textContent=state.selectedMarket===m.id?'Planned market ✓':'Plan this market';
-      btn.addEventListener('click',function(){state.selectedMarket=m.id; state.filter=m.id; renderAll();});
+      var btn=document.createElement('button'); btn.type='button'; btn.innerHTML=state.selectedMarket===m.id?CHECK_SVG+' Planned market':'Plan this market';
+      btn.addEventListener('click',function(){state.selectedMarket=m.id; state.filter=m.id; logDemo('Planned market: '+m.name+' (simulated).'); renderAll();});
       div.appendChild(btn); wrap.appendChild(div);
     });
     var sel=document.getElementById('itemMarket');
@@ -250,14 +320,14 @@
       var idx=state.items.indexOf(item);
       var li=document.createElement('li'); if(item.bought) li.className='bought';
       var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!item.bought; cb.setAttribute('aria-label','Bought: '+item.name);
-      cb.addEventListener('change',function(){state.items[idx].bought=cb.checked; save(); renderAll();});
+      cb.addEventListener('change',function(){state.items[idx].bought=cb.checked; logDemo((cb.checked?'Ticked as bought: ':'Unticked: ')+item.name+' (simulated).'); save(); renderAll();});
       var main=document.createElement('div'); main.className='item-main';
       var nm=document.createElement('div'); nm.className='item-name'; nm.textContent=item.name;
       var meta=document.createElement('div'); meta.className='item-meta'; meta.textContent=marketName(item.market)+' · '+item.category;
       main.appendChild(nm); main.appendChild(meta);
       var price=document.createElement('span'); price.className='item-price'; price.textContent=aud(item.price);
       var del=document.createElement('button'); del.type='button'; del.className='danger'; del.textContent='Remove';
-      del.addEventListener('click',function(){state.items.splice(idx,1); save(); renderAll();});
+      del.addEventListener('click',function(){logDemo('Removed item: '+item.name+' (simulated).'); state.items.splice(idx,1); save(); renderAll();});
       li.appendChild(cb); li.appendChild(main); li.appendChild(price); li.appendChild(del);
       list.appendChild(li);
     });
@@ -270,6 +340,7 @@
     var p=Number(price);
     if(isNaN(p)||p<0){ err.textContent='Please enter a price of A$0 or more.'; return false; }
     state.items.push({name:String(name).trim(),market:market,category:category||'Other',price:Math.round(p*100)/100,bought:false});
+    logDemo('Added item: '+String(name).trim()+' (simulated).');
     save(); renderAll(); return true;
   }
   function csv(){
@@ -290,22 +361,23 @@
     var v=Number(document.getElementById('budgetInput').value);
     var err=document.getElementById('formError');
     if(isNaN(v)||v<0){ err.textContent='Please enter a budget of A$0 or more.'; return; }
-    err.textContent=''; state.budget=Math.round(v*100)/100; save(); renderAll();
+    err.textContent=''; state.budget=Math.round(v*100)/100; logDemo('Budget set to A$'+state.budget.toFixed(2)+' (simulated).'); save(); renderAll();
   });
   document.getElementById('clearBoughtBtn').addEventListener('click',function(){
-    state.items=state.items.filter(function(i){return !i.bought;}); save(); renderAll();
+    logDemo('Cleared bought items (simulated).'); state.items=state.items.filter(function(i){return !i.bought;}); save(); renderAll();
   });
-  document.getElementById('exportBtn').addEventListener('click',function(){
+  document.getElementById('exportBtn').addEventListener('click',function(){ logDemo('Downloaded list as CSV (simulated).');
     var blob=new Blob([csv()],{type:'text/csv'}); var a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='xgo-market-day-list.csv'; a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   });
   document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
   document.getElementById('resetBtn').addEventListener('click',function(){
-    state.budget=80; state.items=JSON.parse(JSON.stringify(DEMO_ITEMS)); state.filter='all'; state.selectedMarket='eumundi'; save(); renderAll();
+    logDemo('Reset to demo list (simulated).'); state.budget=80; state.items=JSON.parse(JSON.stringify(DEMO_ITEMS)); state.filter='all'; state.selectedMarket='eumundi'; save(); renderAll();
   });
   load(); renderAll();
-  window.__market={state:state,markets:MARKETS,demoItems:DEMO_ITEMS,addItem:addItem,totals:totals,csv:csv,renderToday:renderToday,save:save};
+  logDemo('Demo log started \u2014 simulated entries only.');
+  window.__market={state:state,markets:MARKETS,demoItems:DEMO_ITEMS,addItem:addItem,totals:totals,csv:csv,renderToday:renderToday,save:save,logDemo:logDemo,clearDemoLog:clearDemoLog};
 })();
 </script>
 </body>
