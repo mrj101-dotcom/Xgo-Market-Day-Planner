@@ -92,12 +92,14 @@ Demo only. Local demo data only, no live data, no real-time market information, 
 - `index.html` — single-file app, v100.0
 - `README.md` — this file
 
+Also included in this package: `.editorconfig` · `.gitattributes` · `.github` · `.gitignore` · `404.html` · `BRANCH-PROTECTION.md` · `CHANGELOG.md` · `CODEOWNERS` · `CODE_OF_CONDUCT.md` · `CONTRIBUTING.md` · `LICENSE` · `PRIVACY.md` · `SECURITY.md` · `SUPPORT.md` · `test.js` — support, privacy, security, licence and GitHub permission files where shown. Ask first / pull request only / only moelzy merges; never send passwords, card details or codes.
+
 ## Testing
 - `node --check` on the extracted script block: **PASS**
 - jsdom functional tests: **58/58 pass, 0 JS errors** (test script in `/tmp/test-market-v100.js`, jsdom from `~/workspace/test-v130/node_modules`) — page loads, exactly the 4 markets with the stated days/hours (no invented hours for Eumundi or Noosa), Saturday/Sunday/Monday "what's on today" logic (Sat 19 Dec 2026: Eumundi, Kawana, Yandina; Sun 20 Dec: Noosa only; Mon 21 Dec: none, next Wednesday Eumundi), 7-day calendar (7 cells, Sat 3 markets, Sun Noosa only, Mon none), demo totals (A$50.50 planned / A$29.50 left on A$80), add valid item, reject empty name / unknown market / negative price, quantity (3 × A$2.00 = A$6.00, qty clamped to 1, "× 3" shown), tick-bought updates spent (A$12.00) and left (A$68.00), search (honey → 1 item, no-match message), sort (price high→low, name A–Z), breakdown (Eumundi A$23.00, Produce A$32.50), inline edit (opens form, saves new name), duplicate + undo (copy added, undo removes it, undo button state), budget preset A$40 with over-budget message, JSON export (version 100.0) and import (valid list replaces, invalid JSON / non-list / bad items rejected), CSV Qty + Line total columns, aria-live announcements, v1 storage migration (budget A$55, valid item kept, bad item dropped), reset restores the 5 demo items, demo log entries, no external script sources, v100.0 in title/footer, 375px media query and print hiding present.
 - Phone (375px) layout checked by CSS inspection only — no live browser viewport render was available in this run; calendar → 2 columns, breakdown → 1 column, add/edit forms → 2 columns at ≤640px/≤800px.
 
-Subscription: A$20/month. Suggested GitHub repo (private, after approval): `Xgo-Market-Day-Planner`.
+Subscription: A$20/month via the official Stripe checkout in this package. Status (30 Dec 2026): part of the Xgo catalogue on GitHub (ask-first, permission-only; only moelzy merges). Subscription-only via Xgo Premium A$20/month at the official Stripe checkout in this package — no one-off sale. Local upgrades batch for moelzy's approval before pushing.
 
 Do not upload anything to GitHub or a payment checkout until Joel says so.
 
@@ -130,3 +132,18 @@ Local upgrade to the Xgo new specifications; not published/pushed in this run. S
 - Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
 - PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
 
+## Add to your phone Home Screen
+
+Open this package's `index.html` in your phone browser, then use **Add to Home Screen** (iPhone Safari: Share button; Android Chrome: browser menu) to keep an Xgo shortcut with the rest of your apps. This is a browser shortcut, not an App Store or Google Play install: it opens the same page, needs the file or hosted page to stay where it is, and does not change the honest demo/starter limits above. It never asks for your password, card details or one-time codes.
+
+
+## Support
+
+See `SUPPORT.md` for how to get help, the honest demo/starter limits, and the permission-only contribution rules (ask first, pull request only, only moelzy merges).
+
+See `PRIVACY.md` for what stays on your device, the external checkout/link rules, and the honest demo/starter limits (ask first, pull request only, only moelzy merges).
+
+
+## Package picture
+
+Xgo Market Day Planner uses the Xgo realistic professional v4 picture (deep navy/gold, adult presentation, no cartoon/kid look), embedded as the hero/guide picture in `index.html`. Image: AI-generated realistic picture — not a photograph. Honest limits: Milestone: v40.0 — 7-day market calendar (13 Dec 2026) - New "Next 7 days" calendar strip from the device….
