@@ -50,8 +50,8 @@
 - Demo warnings and honest limits unchanged; no price change; nothing published to GitHub, Google Drive or Gumroad.
 
 ### Earlier versions
-- v1.2 (13 Dec 2026): Peak Performance upgrade — faster loading and smoother feel, no features changed. Single cached time formatter for the demo log (was a new Intl object per entry); ticking an item bought, removing an item, adding an item, clearing bought items and setting the budget now re-render only the budget + list (was a full rebuild of markets, filters, budget, list and today on every tick); filter clicks flip the active class in place and re-render only the list; "Plan this market" re-renders only markets, filters and list; market `<select>` options built once (were rebuilt from a string on every render); budget totals computed once per CSV export (was three passes); lists built in a DocumentFragment and attached once; budget field only rewritten when its value actually changed; hot DOM nodes cached once. Single file, no external dependencies, 44px touch targets, glassy cards and demo log ("Demo log · simulated entries only") unchanged. Demo warnings and honest limits unchanged; no price change; nothing published to GitHub or Gumroad.
-- v1.1 (13 Dec 2026): 2027-spec polish — glassy rounded cards (18px, soft shadows, backdrop blur), tighter header with SVG market-stall icon, tabular AUD numbers, neat SVG check replacing ✓ on the planned-market button, 44px touch targets, focus-visible outlines, responsive phone/desktop layout, light/dark (`prefers-color-scheme`, `color-scheme: light dark`), and a capped (30) on-screen demo log ("Demo log · simulated entries only", with Clear button) logging adds, bought ticks, budget sets, market plans, clears, resets and CSV downloads. Added explicit local-only privacy note. Demo warnings and honest limits unchanged; no price change; nothing published to GitHub or Gumroad.
+- v1.2 (13 Dec 2026): Peak Performance upgrade — faster loading and smoother feel, no features changed. Single cached time formatter for the demo log (was a new Intl object per entry); ticking an item bought, removing an item, adding an item, clearing bought items and setting the budget now re-render only the budget + list (was a full rebuild of markets, filters, budget, list and today on every tick); filter clicks flip the active class in place and re-render only the list; "Plan this market" re-renders only markets, filters and list; market `<select>` options built once (were rebuilt from a string on every render); budget totals computed once per CSV export (was three passes); lists built in a DocumentFragment and attached once; budget field only rewritten when its value actually changed; hot DOM nodes cached once. Single file, no external dependencies, 44px touch targets, glassy cards and demo log ("Demo log · simulated entries only") unchanged. Demo warnings and honest limits unchanged; no price change; nothing published to GitHub or a payment checkout.
+- v1.1 (13 Dec 2026): 2027-spec polish — glassy rounded cards (18px, soft shadows, backdrop blur), tighter header with SVG market-stall icon, tabular AUD numbers, neat SVG check replacing ✓ on the planned-market button, 44px touch targets, focus-visible outlines, responsive phone/desktop layout, light/dark (`prefers-color-scheme`, `color-scheme: light dark`), and a capped (30) on-screen demo log ("Demo log · simulated entries only", with Clear button) logging adds, bought ticks, budget sets, market plans, clears, resets and CSV downloads. Added explicit local-only privacy note. Demo warnings and honest limits unchanged; no price change; nothing published to GitHub or a payment checkout.
 
 An original Xgo demo planner for Sunshine Coast market days, inspired by local shopping and fleet-planning tools — with no copied branding, logos, text or assets.
 
@@ -92,14 +92,16 @@ Demo only. Local demo data only, no live data, no real-time market information, 
 - `index.html` — single-file app, v100.0
 - `README.md` — this file
 
+Also included in this package: `.editorconfig` · `.gitattributes` · `.github` · `.gitignore` · `404.html` · `BRANCH-PROTECTION.md` · `CHANGELOG.md` · `CODEOWNERS` · `CODE_OF_CONDUCT.md` · `CONTRIBUTING.md` · `LICENSE` · `PRIVACY.md` · `SECURITY.md` · `SUPPORT.md` · `test.js` — support, privacy, security, licence and GitHub permission files where shown. Ask first / pull request only / only moelzy merges; never send passwords, card details or codes.
+
 ## Testing
 - `node --check` on the extracted script block: **PASS**
 - jsdom functional tests: **58/58 pass, 0 JS errors** (test script in `/tmp/test-market-v100.js`, jsdom from `~/workspace/test-v130/node_modules`) — page loads, exactly the 4 markets with the stated days/hours (no invented hours for Eumundi or Noosa), Saturday/Sunday/Monday "what's on today" logic (Sat 19 Dec 2026: Eumundi, Kawana, Yandina; Sun 20 Dec: Noosa only; Mon 21 Dec: none, next Wednesday Eumundi), 7-day calendar (7 cells, Sat 3 markets, Sun Noosa only, Mon none), demo totals (A$50.50 planned / A$29.50 left on A$80), add valid item, reject empty name / unknown market / negative price, quantity (3 × A$2.00 = A$6.00, qty clamped to 1, "× 3" shown), tick-bought updates spent (A$12.00) and left (A$68.00), search (honey → 1 item, no-match message), sort (price high→low, name A–Z), breakdown (Eumundi A$23.00, Produce A$32.50), inline edit (opens form, saves new name), duplicate + undo (copy added, undo removes it, undo button state), budget preset A$40 with over-budget message, JSON export (version 100.0) and import (valid list replaces, invalid JSON / non-list / bad items rejected), CSV Qty + Line total columns, aria-live announcements, v1 storage migration (budget A$55, valid item kept, bad item dropped), reset restores the 5 demo items, demo log entries, no external script sources, v100.0 in title/footer, 375px media query and print hiding present.
 - Phone (375px) layout checked by CSS inspection only — no live browser viewport render was available in this run; calendar → 2 columns, breakdown → 1 column, add/edit forms → 2 columns at ≤640px/≤800px.
 
-Suggested price if listed on Gumroad: US$19. Suggested GitHub repo (private, after approval): `Xgo-Market-Day-Planner`.
+Subscription: A$20/month via the official Stripe checkout in this package. Status (30 Dec 2026): part of the Xgo catalogue on GitHub (ask-first, permission-only; only moelzy merges). Subscription-only via Xgo Premium A$20/month at the official Stripe checkout in this package — no one-off sale. Local upgrades batch for moelzy's approval before pushing.
 
-Do not upload anything to GitHub or Gumroad until Joel says so.
+Do not upload anything to GitHub or a payment checkout until Joel says so.
 
 ---
 © 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
@@ -121,3 +123,27 @@ Local upgrade to the Xgo new specifications; not published/pushed in this run. S
 - **How to use:** open `index.html` in a browser, use the left icon rail to jump between sections, and read the Help/limits note at the top. Run `node test.js` for the test suite.
 - **Guide/promo:** step-by-step guide (`guide.png`) and promo video (`promo.mp4`) are referenced where they exist in the GitHub package; they are not added locally in this run.
 - **Licence / permission rules:** All Rights Reserved © Joel Garland / Xgo (see `LICENSE`). Ask first / open an issue before coding, pull request only, at least 1 approval, and moelzy merges.
+
+## 👑 Subscribe — A$20/month (Stripe or PayPal, subscription only)
+
+- **Subscribe with Stripe — A$20/month:** live now — [subscribe safely on Stripe](https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00) (pay only on Stripe checkout).
+- **Subscribe with PayPal — A$20/month:** checkout being set up by the owner (not live yet, no payment taken here).
+- Subscription only — no one-off purchase. Software package + app included; cancel any time with Stripe (or PayPal once live).
+- Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
+- PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
+
+## Add to your phone Home Screen
+
+Open this package's `index.html` in your phone browser, then use **Add to Home Screen** (iPhone Safari: Share button; Android Chrome: browser menu) to keep an Xgo shortcut with the rest of your apps. This is a browser shortcut, not an App Store or Google Play install: it opens the same page, needs the file or hosted page to stay where it is, and does not change the honest demo/starter limits above. It never asks for your password, card details or one-time codes.
+
+
+## Support
+
+See `SUPPORT.md` for how to get help, the honest demo/starter limits, and the permission-only contribution rules (ask first, pull request only, only moelzy merges).
+
+See `PRIVACY.md` for what stays on your device, the external checkout/link rules, and the honest demo/starter limits (ask first, pull request only, only moelzy merges).
+
+
+## Package picture
+
+Xgo Market Day Planner uses the Xgo realistic professional v4 picture (deep navy/gold, adult presentation, no cartoon/kid look), embedded as the hero/guide picture in `index.html`. Image: AI-generated realistic picture — not a photograph. Honest limits: Milestone: v40.0 — 7-day market calendar (13 Dec 2026) - New "Next 7 days" calendar strip from the device….
